@@ -1,0 +1,14 @@
+.env
+.gitattributes
+
+# Python / prototype
+.venv/
+__pycache__/
+*.pyc
+.prototype-cache/
+prototype/**/.cache/
+prototype/**/.home/
+
+# Input photos of competitions: keep the folder, ignore its contents
+protocols/*
+!protocols/.gitkeep
