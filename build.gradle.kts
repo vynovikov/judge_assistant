@@ -17,3 +17,14 @@ extra["androidSdkDir"] = run {
     }
     fromLocal ?: System.getenv("ANDROID_HOME") ?: System.getenv("ANDROID_SDK_ROOT")
 }
+
+// Запуск ПК-версии из корня проекта: `./gradlew run`.
+//
+// Сама задача живёт в `:app` — там точка входа и там известно, какие модули
+// участвуют в обработке. Здесь только делегирование, чтобы не помнить имя
+// модуля при запуске.
+tasks.register("run") {
+    group = "application"
+    description = "Запускает ПК-версию: обрабатывает protocols/ и печатает результат"
+    dependsOn(":app:run")
+}
