@@ -72,18 +72,23 @@ Android-приложение. Работает без docker и без сети.
 **Как устроена точка входа** (чистая архитектура):
 
 ```
-main (:app) → Application.build(dir) → RecognizeProtocolsUseCase (:domain) → work()
-                                              ↑
-                                JvmRecognizer (:recognizer), внедрённый в сценарий
+main (:app)  →  Application(dir).run()
+                     │
+                     ├─ JvmRecognizer(dir)                    ← :recognizer
+                     ├─ RecognizeProtocolsUseCase(recognizer) ← :domain
+                     └─ useCase.work()  →  recognizer.recognize()
 ```
 
-- `main` и `Application` живут в `:app`. `Application` — единственное место,
-  где известно, какая реализация `Recognizer` берётся; `main` не содержит
-  логики и только печатает результат;
+- `main` — одна строка: создаёт `Application` и вызывает `run()`. Ни логики,
+  ни знания о том, какие модули участвуют в обработке;
+- `Application` — единственное место, где известно, какая реализация
+  `Recognizer` берётся. Внутри `run()` — сборка зависимостей, вызов
+  `work()` и печать результата;
 - `:recognizer` — библиотека распознавания **без точки входа**: у неё нет
   ни `main`, ни задачи `run`. Владелец сценария запуска — приложение;
 - `:domain` знает только интерфейс `Recognizer` и не ссылается ни на одну
-  реализацию.
+  реализацию. Домен ничего не печатает: `work()` **возвращает** результат,
+  а показывать его — задача `:app`.
 
 Конвейера распознавания ещё нет. `JvmRecognizer` — **заглушка**: она отбирает
 файлы из `protocols/` по требованиям `add-input-protocols-folder` (расширения,
