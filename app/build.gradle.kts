@@ -65,22 +65,27 @@ tasks.withType<Test>().configureEach {
 
 // ПК-версия — инструмент разработчика: запускается из консоли, без интерфейса.
 // Плагин `application` сюда не подходит: он приносит плагин `java`, который
-// несовместим с Android-плагином в одном модуле. Поэтому задача `run` —
-// обычный JavaExec, направленный на JVM-таргет.
-tasks.register<JavaExec>("run") {
-    group = "application"
-    description = "Запускает обработку протоколов на ПК и печатает результат"
+// несовместим с Android-плагином в одном модуле. Поэтому запуск — обычный
+// JavaExec, направленный на JVM-таргет.
+//
+// Конфигурация запуска описана один раз — здесь, потому что только модуль
+// знает свой classpath и главный класс. Корневая задача `run` берёт эти
+// значения и выполняет программу; сама она ничего не дублирует.
+val jvmMainCompilation = kotlin.jvm().compilations.getByName("main")
 
-    val jvmMain = kotlin.jvm().compilations.getByName("main")
-    dependsOn(jvmMain.compileTaskProvider)
+extra["appMainClass"] = "org.judgeassistant.app.MainKt"
+extra["appRuntimeClasspath"] = jvmMainCompilation.output.allOutputs +
+    jvmMainCompilation.runtimeDependencyFiles!!
+extra["appCompileTaskPath"] = jvmMainCompilation.compileTaskProvider.name
+
+// Задача названа `runApp`, а не `run`: запуск должен быть одним действием
+// с одним видимым именем, и это имя (`run`) объявлено в корне проекта.
+tasks.register<JavaExec>("runApp") {
+    dependsOn(jvmMainCompilation.compileTaskProvider)
 
     mainClass.set("org.judgeassistant.app.MainKt")
-    classpath = jvmMain.output.allOutputs + jvmMain.runtimeDependencyFiles!!
-    // Папка протоколов по умолчанию — в корне проекта, а не в модуле.
+    classpath = jvmMainCompilation.output.allOutputs +
+        jvmMainCompilation.runtimeDependencyFiles!!
+    // Папка протоколов задана относительно корня проекта, а не модуля.
     workingDir = rootProject.projectDir
-
-    // Аргументы пробрасываются: `./gradlew :app:run -Pargs="путь"`.
-    if (project.hasProperty("args")) {
-        args = (project.property("args") as String).split(" ")
-    }
 }
