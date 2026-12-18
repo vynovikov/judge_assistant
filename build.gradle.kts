@@ -21,22 +21,13 @@ extra["androidSdkDir"] = run {
 // Запуск ПК-версии: `./gradlew run`.
 //
 // Задача объявлена только здесь — чтобы `run` был одним действием с одним
-// именем. Настройки берутся у модуля `:app` (главный класс, classpath,
-// задача компиляции): только он знает, из чего собран.
+// именем. Выполняет она задачу `:desktop:run` из штатного плагина
+// `application`: там точка входа, там classpath и рабочий каталог.
 //
-// Настройки читаются как обычные значения, а не через задачу `:app:runApp`:
-// обращение к задаче втянуло бы её в граф и программа выполнилась бы дважды.
-tasks.register<JavaExec>("run") {
+// Зависимость идёт от `:desktop:run`, но сама она не выполняется второй раз:
+// корневая задача только перенаправляет выполнение.
+tasks.register("run") {
     group = "application"
     description = "Запускает ПК-версию: обрабатывает protocols/ и печатает результат"
-
-    val app = project(":app")
-    dependsOn(":app:${app.extra["appCompileTaskPath"]}")
-
-    mainClass.set(app.extra["appMainClass"] as String)
-    classpath = files(app.extra["appRuntimeClasspath"]!!)
-    // Рабочий каталог — корень проекта: там же лежит `protocols/`.
-    workingDir = rootProject.projectDir
-    // Аргументы не передаются: путь к протоколам задан требованиями
-    // `add-input-protocols-folder` — папка `protocols/` в корне проекта.
+    dependsOn(":desktop:run")
 }

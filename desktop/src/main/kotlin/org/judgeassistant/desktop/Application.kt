@@ -1,4 +1,4 @@
-package org.judgeassistant.app
+package org.judgeassistant.desktop
 
 import org.judgeassistant.domain.recognition.RecognizeProtocolsUseCase
 import org.judgeassistant.domain.recognition.Recognizer

@@ -17,4 +17,4 @@ dependencyResolutionManagement {
 
 include(":domain")
 include(":recognizer")
-include(":app")
+include(":desktop")
