@@ -1,7 +1,8 @@
-package org.judgeassistant.recognizer
+package org.judgeassistant.app
 
 import org.judgeassistant.domain.recognition.RecognizeProtocolsUseCase
 import org.judgeassistant.domain.recognition.Recognizer
+import org.judgeassistant.recognizer.JvmRecognizer
 import java.io.File
 
 /**

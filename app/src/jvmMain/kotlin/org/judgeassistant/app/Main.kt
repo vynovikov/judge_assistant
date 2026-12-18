@@ -1,4 +1,4 @@
-package org.judgeassistant.recognizer
+package org.judgeassistant.app
 
 import org.judgeassistant.domain.recognition.RecognizeProtocolsUseCase
 import java.io.File
@@ -6,11 +6,15 @@ import java.io.File
 /**
  * Точка входа ПК-версии.
  *
- * Запуск: `./gradlew :recognizer:run`
+ * Запуск: `./gradlew :app:run`
  *
  * Делает только две вещи: собирает приложение и печатает то, что вернул
  * сценарий. Доменной логики здесь нет — она в `:domain`, и точка входа
  * знает о ней ровно столько, сколько нужно для вызова [RecognizeProtocolsUseCase.work].
+ *
+ * Живёт в модуле `:app`, а не в `:recognizer`: владелец сценария запуска —
+ * приложение, а `:recognizer` остаётся библиотекой распознавания без точки
+ * входа и без представления о том, как его запускают.
  *
  * Пользовательского интерфейса нет намеренно: ПК-версия — инструмент
  * разработчика, а не рабочее место судьи.
