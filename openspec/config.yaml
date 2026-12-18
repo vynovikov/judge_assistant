@@ -4,20 +4,32 @@ schema: spec-driven
 # Add only constraints that should guide OpenSpec artifacts and workflows.
 # Include constraints an agent cannot infer by reading the code.
 # Keep general project documentation and discoverable codebase facts out.
-# Example:
-#   context: |
-#     Designs and tasks must cover Windows, macOS, and Linux
-#     Write all artifacts in Spanish
+context: |
+  Judge Assistant — обработка протоколов соревнований по водному туризму:
+  распознавание фотографий заполненных бланков и расчёт итоговых таблиц.
+
+  Ограничения, действующие при работе над артефактами:
+  - Все артефакты и спеки пишутся на русском языке.
+  - Стек: Kotlin. Распознавание и доменная логика — один сервис с target-ами
+    jvm и android; распознавание подключается через интерфейс.
+  - Система работает без внешней инфраструктуры: без docker, без сервера,
+    без сетевых вызовов между частями приложения.
+  - Распознавание выполняется на устройстве: модели ONNX Runtime поставляются
+    с приложением, на обеих платформах используются одни и те же модели.
+  - Обоснования решений в design должны опираться на измерения, а не на
+    предположения. Если решение принято по результатам проверки — приводить
+    измеренные величины.
+  - Требования описывают наблюдаемое поведение. Выбор библиотек, форматов
+    файлов и структуры модулей в спеки не попадает.
 
 # Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+rules:
+  design:
+    - Явно указывать, какие альтернативы рассматривались и почему отклонены
+    - Приводить измеренные значения, если решение основано на проверке
+    - Отмечать временные решения и условия, при которых они перестанут действовать
+  tasks:
+    - Каждая задача должна содержать способ проверки выполнения
 
 # Per-operation guidance (optional)
 # Add advisory guidance for how apply and archive work should be conducted.
