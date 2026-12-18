@@ -24,15 +24,15 @@ Android-приложение. Работает без docker и без сети.
 | Артефакт | Состояние |
 |---|---|
 | `openspec/specs/` | 7 capabilities, 25 требований — базовое описание системы |
-| `openspec/changes/` | 7 изменений, 222 задач, выполнено 18 |
+| `openspec/changes/` | 7 изменений, 227 задач, выполнено 22 |
 | `schemes/` | 3 бланка .docx с ArUco-маркерами — исходные схемы |
 | `protocols/` | фотографии протоколов; игнорируются git, лежат локально |
 
 **Важно:** основные спеки частично устарели. Изменения правят их, но
 ни одно не применено — это происходит при архивации, а архивировать можно
 только реализованное. Читая основную спеку, проверь, не правит ли её
-какой-нибудь change: например, в `service-topology` до сих пор написано
-«два сервиса» и «REST», хотя решено, что сервис один и REST удалён.
+какой-нибудь change: например, в `architecture` до сих пор написано
+«два сервиса» и «REST», хотя решено, что приложение одно и REST удалён.
 
 ### Изменения и прогресс
 
@@ -42,7 +42,7 @@ Android-приложение. Работает без docker и без сети.
 | `collect-field-diagnostics` | 0/35 |
 | `fix-time-format` | 0/18 |
 | `implement-scoring-and-validation` | 0/35 |
-| `merge-services-into-one` | 8/21 |
+| `merge-services-into-one` | 12/26 |
 | `switch-recognizer-to-kotlin-onnx` | 3/19 |
 | `use-sheet-numbers-and-attempt-columns` | 0/32 |
 <!-- END STATE -->
@@ -54,7 +54,7 @@ Android-приложение. Работает без docker и без сети.
 | `add-input-protocols-folder` | распознавание: папка входа, маркеры, выпрямление, сетка, нарезка ячеек, форма результата |
 | `use-sheet-numbers-and-attempt-columns` | попытки в группах колонок, номера листов, ёмкость листа по воротам |
 | `implement-scoring-and-validation` | бизнес-логика: сборка попыток, расчёт, валидация, таблицы |
-| `merge-services-into-one` | архитектура: один сервис, `Recognizer` как интерфейс, удаление REST |
+| `merge-services-into-one` | архитектура: одно приложение, три модуля, `Recognizer` как интерфейс, точка входа, удаление REST |
 | `collect-field-diagnostics` | сбор диагностики и режим отладки для доработки по реальным данным |
 | `switch-recognizer-to-kotlin-onnx` | технология: Kotlin, ONNX Runtime вместо PaddleOCR и ML Kit |
 | `fix-time-format` | время финиша `MM:SS:CC`, хранение в сотых долях секунды |
