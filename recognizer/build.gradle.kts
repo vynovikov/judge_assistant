@@ -68,3 +68,25 @@ android {
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
 }
+
+// ПК-версия — инструмент разработчика: запускается из консоли, без интерфейса.
+// Плагин `application` сюда не подходит: он приносит плагин `java`, который
+// несовместим с Android-плагином в одном модуле. Поэтому задача `run` —
+// обычный JavaExec, направленный на JVM-таргет.
+tasks.register<JavaExec>("run") {
+    group = "application"
+    description = "Запускает распознавание протоколов на ПК и печатает результат"
+
+    val jvmMain = kotlin.jvm().compilations.getByName("main")
+    dependsOn(jvmMain.compileTaskProvider)
+
+    mainClass.set("org.judgeassistant.recognizer.MainKt")
+    classpath = jvmMain.output.allOutputs + jvmMain.runtimeDependencyFiles!!
+    // Папка протоколов по умолчанию — в корне проекта, а не в модуле.
+    workingDir = rootProject.projectDir
+
+    // Аргументы пробрасываются: `./gradlew :recognizer:run --args="путь"`.
+    if (project.hasProperty("args")) {
+        args = (project.property("args") as String).split(" ")
+    }
+}
