@@ -1,19 +1,19 @@
 package org.judgeassistant.recognizer
 
-import org.judgeassistant.domain.recognition.RecognitionResult
+import org.judgeassistant.domain.recognition.RecognizeProtocolsUseCase
 import java.io.File
 
 /**
- * Точка входа ПК-версии: вызывает `Recognizer` и печатает то, что он вернул.
+ * Точка входа ПК-версии.
  *
  * Запуск: `./gradlew :recognizer:run`
  *
- * Пользовательского интерфейса нет намеренно — ПК-версия является инструментом
- * разработчика. Вывод идёт в консоль, чтобы результат распознавания можно было
- * сверить с исходными фотографиями.
+ * Делает только две вещи: собирает приложение и печатает то, что вернул
+ * сценарий. Доменной логики здесь нет — она в `:domain`, и точка входа
+ * знает о ней ровно столько, сколько нужно для вызова [RecognizeProtocolsUseCase.work].
  *
- * Путь к папке протоколов можно задать аргументом; по умолчанию берётся
- * `protocols/` в корне проекта.
+ * Пользовательского интерфейса нет намеренно: ПК-версия — инструмент
+ * разработчика, а не рабочее место судьи.
  */
 fun main(args: Array<String>) {
     val dir = File(args.firstOrNull() ?: "protocols")
@@ -22,14 +22,10 @@ fun main(args: Array<String>) {
     println("Папка протоколов: ${dir.absolutePath}")
     println()
 
-    val recognizer = JvmRecognizer(dir)
+    val useCase = Application.build(dir)
 
-    // Реализация может упасть: пока это заглушка, но и в дальнейшем отказ
-    // распознавания не должен выглядеть как пустой успешный результат.
-    val result = runCatching { recognizer.recognize() }
-
-    result.fold(
-        onSuccess = { printResult(it) },
+    runCatching { useCase.work() }.fold(
+        onSuccess = { printOutcome(it) },
         onFailure = { error ->
             println("Обработка не выполнена: ${error::class.simpleName}: ${error.message}")
             println()
@@ -39,31 +35,39 @@ fun main(args: Array<String>) {
     )
 }
 
-private fun printResult(result: RecognitionResult) {
-    println("Записей: ${result.sheets.size}")
+private fun printOutcome(outcome: RecognizeProtocolsUseCase.Outcome) {
+    println("Записей: ${outcome.sheets.size} " +
+        "(распознано ${outcome.recognizedCount}, проблемных ${outcome.problematicCount})")
 
-    if (result.sheets.isNotEmpty()) {
-        // Ширина колонки имени — по самому длинному имени, чтобы имена не
-        // обрезались: по ним результат сопоставляется с исходными файлами.
-        val nameWidth = result.sheets.maxOf { it.fileName.length }.coerceAtLeast(4)
+    if (outcome.gateNumbers.isNotEmpty()) {
+        println("Ворота: ${outcome.gateNumbers.joinToString(", ")}")
+    }
+
+    if (outcome.sheets.isNotEmpty()) {
+        // Ширина колонки имени — по самому длинному имени, чтобы имена
+        // не обрезались: по ним результат сопоставляется с исходными файлами.
+        val nameWidth = outcome.sheets.maxOf { it.fileName.length }.coerceAtLeast(4)
 
         println()
         println("${"Файл".padEnd(nameWidth)}  Ячеек  Состояние")
         println("-".repeat(nameWidth + 30))
-        for (sheet in result.sheets) {
+        for (sheet in outcome.sheets) {
             val cells = sheet.cells.size.toString().padEnd(6)
             val state = sheet.problem?.message ?: "распознан"
             println("${sheet.fileName.padEnd(nameWidth)}  $cells $state")
         }
     }
 
-    if (result.warnings.isNotEmpty()) {
+    if (outcome.warnings.isNotEmpty()) {
         println()
         println("Предупреждения:")
-        result.warnings.forEach { println("  - $it") }
+        outcome.warnings.forEach { println("  - $it") }
     }
 
-    println()
-    println("Заглушка: конвейер распознавания не перенесён, ячейки не читаются.")
-    println("Ожидаемые задачи — 2.1–2.5 изменения switch-recognizer-to-kotlin-onnx.")
+    if (outcome.nothingRecognized) {
+        println()
+        println("Ни один лист не распознан: конвейер распознавания не перенесён,")
+        println("ячейки не читаются. Ожидаемые задачи — 2.1–2.5 изменения")
+        println("switch-recognizer-to-kotlin-onnx.")
+    }
 }
