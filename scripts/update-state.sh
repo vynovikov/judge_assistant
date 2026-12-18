@@ -42,9 +42,22 @@ for d in sorted((root / 'openspec' / 'changes').iterdir()):
     rows.append(f'| `{d.name}` | {x}/{t} |')
 changes_count = len(rows)
 
+# --- состояние кода ---
+# Наличие каркаса определяется по исходникам Kotlin, а не по отметке в тексте.
+build_files = list(root.glob('*/build.gradle.kts'))
+kt_files = [p for p in root.glob('*/src/*/kotlin/**/*.kt') if p.is_file()]
+modules = sorted(p.parent.name for p in build_files)
+
+if not kt_files:
+    code_line = '**Кода нет.** Всё, что сделано — спецификации и планы.'
+else:
+    module_list = ', '.join(f'`{m}`' for m in modules) if modules else '—'
+    code_line = (f'**Каркас кода есть.** Модулей: {len(modules)} ({module_list}); '
+                 f'исходников Kotlin: {len(kt_files)}.')
+
 progress = '\n'.join(rows)
 block = f"""<!-- BEGIN STATE (обновляется scripts/update-state.sh) -->
-**Кода нет.** Всё, что сделано — спецификации и планы.
+{code_line}
 
 | Артефакт | Состояние |
 |---|---|

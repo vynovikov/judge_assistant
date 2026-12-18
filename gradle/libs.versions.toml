@@ -1,0 +1,32 @@
+[versions]
+kotlin = "2.1.20"
+agp = "8.7.3"
+junit = "5.12.1"
+junitPlatform = "1.12.1"
+onnxruntime = "1.22.0"
+opencv = "4.10.0-1.5.11"
+javacpp = "1.5.11"
+openblas = "0.3.28-1.5.11"
+
+[libraries]
+kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
+kotlin-test-junit5 = { module = "org.jetbrains.kotlin:kotlin-test-junit5", version.ref = "kotlin" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version.ref = "junitPlatform" }
+
+# ONNX Runtime: на JVM и на Android это разные артефакты, версии совпадают.
+onnxruntime-jvm = { module = "com.microsoft.onnxruntime:onnxruntime", version.ref = "onnxruntime" }
+onnxruntime-android = { module = "com.microsoft.onnxruntime:onnxruntime-android", version.ref = "onnxruntime" }
+
+# OpenCV через JavaCPP: базовый артефакт плюс нативные библиотеки под платформу.
+# ArUco (DICT_4X4_50) входит в поставку, отдельный модуль подключать не нужно.
+# Артефакты с classifier задаются прямо в build-файле: каталог версий classifier не поддерживает.
+opencv = { module = "org.bytedeco:opencv", version.ref = "opencv" }
+# OpenCV из поставки JavaCPP линкуется с OpenBLAS: без нативных библиотек
+# OpenBLAS инициализация Mat падает с UnsatisfiedLinkError.
+openblas = { module = "org.bytedeco:openblas", version.ref = "openblas" }
+javacpp = { module = "org.bytedeco:javacpp", version.ref = "javacpp" }
+
+[plugins]
+kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+android-library = { id = "com.android.library", version.ref = "agp" }

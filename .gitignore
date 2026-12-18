@@ -1,13 +1,13 @@
 .env
 .gitattributes
 
-# Python / prototype
-.venv/
-__pycache__/
-*.pyc
-.prototype-cache/
-prototype/**/.cache/
-prototype/**/.home/
+# Kotlin / Gradle
+build/
+.gradle/
+.gradle-home/
+.kotlin/
+local.properties
+*.hprof
 
 # Input photos of competitions: keep the folder, ignore its contents
 protocols/*
